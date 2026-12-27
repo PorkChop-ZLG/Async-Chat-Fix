@@ -1,4 +1,8 @@
-# Async Chat Fix
+<p align="center">
+  <a href="docs/assets/async-chat-fix.png"><img src="src/main/resources/logo.png" width="144" height="144" alt="Async Chat Fix logo"></a>
+</p>
+
+<h1 align="center">Async Chat Fix</h1>
 
 English · [简体中文](README_zh-CN.md) · [Releases](https://github.com/PorkChop-ZLG/Async-Chat-Fix/releases) · [Report a problem](https://github.com/PorkChop-ZLG/Async-Chat-Fix/issues)
 
@@ -25,7 +29,13 @@ A local test server received four chat messages while the client simulated a two
 | Clean installation | 2,034 ms | 55 ms |
 | BeLoong 1.4.1 | 2,080 ms | 73 ms |
 
-The first message still took about two seconds to appear. These are individual observations from the [original controlled test](docs/验收记录.md), not an FPS estimate. Tests used synthetic accounts on local servers. Live Microsoft accounts and signed chat on public servers remain unverified.
+The first message still took about two seconds to appear. These figures come from individual runs with a simulated delay. They cannot predict everyday frame rates.
+
+## Multiplayer playtest
+
+A player signed in with a Microsoft account and played BeLoong 1.4.1 on a test server with online authentication enabled. **The player reported that the chat freeze did not return.** During the 41 minutes covered by the client log, player chat resumed seven times after gaps of more than two minutes.
+
+The [test report](docs/验收记录.md) separates this playtest from the timing measurements above. The session did not include frame timing or a packet-level check of chat signatures.
 
 ## Limits and compatibility
 

@@ -1,4 +1,8 @@
-# Async Chat Fix
+<p align="center">
+  <a href="docs/assets/async-chat-fix.png"><img src="src/main/resources/logo.png" width="144" height="144" alt="Async Chat Fix 图标"></a>
+</p>
+
+<h1 align="center">Async Chat Fix</h1>
 
 [English](README.md) · 简体中文 · [版本下载](https://github.com/PorkChop-ZLG/Async-Chat-Fix/releases) · [问题反馈](https://github.com/PorkChop-ZLG/Async-Chat-Fix/issues)
 
@@ -25,7 +29,13 @@
 | 纯净客户端 | 2034 毫秒 | 55 毫秒 |
 | 化龙 1.4.1 | 2080 毫秒 | 73 毫秒 |
 
-首条消息仍需约 2 秒才会出现。以上为[首轮受控测试](docs/验收记录.md)的单次观测值，不能据此推算日常帧率。测试使用本地服务器和合成身份，尚未验证真实微软账号和公网正版签名聊天。
+首条消息仍需约 2 秒才会出现。以上数据来自模拟慢查询的单次对照，不能据此推算日常帧率。
+
+## 正版联机实测
+
+玩家使用微软正版账号在开启正版验证的化龙 1.4.1 测试服游玩，**确认原先的聊天卡顿没有再出现**。约 41 分钟的客户端日志中，符合玩家聊天格式的消息有 7 次相隔超过 2 分钟，之后均有新消息显示。
+
+[验收记录](docs/验收记录.md)分别列出了受控测试和实机体验。本次正版联机未采集逐帧耗时，也未逐包核对聊天签名。
 
 ## 使用边界与兼容性
 
