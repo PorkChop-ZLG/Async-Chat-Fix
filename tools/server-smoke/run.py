@@ -6,7 +6,8 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('name')
-parser.add_argument('--source', type=Path, default=root.parent/'BeLoong-Server')
+parser.add_argument('--source', type=Path, required=True,
+                    help='Prepared Windows NeoForge server with win_args.txt and libraries/')
 parser.add_argument('--port', type=int, default=25773)
 parser.add_argument('--fix', type=Path)
 parser.add_argument('--config-test', action='store_true')
@@ -16,10 +17,12 @@ base = root/'build/verification'
 out = (base/args.name).resolve()
 if out.parent != base or out.exists():
     raise ValueError('Choose a fresh test directory name')
-out.mkdir(parents=True)
-src = args.source
+src = args.source.resolve()
+if not ((src/'win_args.txt').is_file() and (src/'libraries').is_dir() and (src/'eula.txt').is_file()):
+    parser.error('--source must contain win_args.txt, libraries/ and eula.txt')
 if 'eula=true' not in (src/'eula.txt').read_text().splitlines():
     raise ValueError('Use a server installation with an accepted EULA')
+out.mkdir(parents=True)
 for name in ('eula.txt', 'win_args.txt'):
     shutil.copy2(src/name, out)
 shutil.copytree(src/'libraries', out/'libraries')
@@ -50,7 +53,7 @@ if args.config_test:
     with zipfile.ZipFile(out/'mods/acf_reconfiguration_test.jar','w') as z:
         z.writestr('META-INF/neoforge.mods.toml', '''modLoader="javafml"
 loaderVersion="[1,)"
-license="All Rights Reserved"
+license="MIT"
 [[mods]]
 modId="acf_reconfiguration_test"
 version="1.0"

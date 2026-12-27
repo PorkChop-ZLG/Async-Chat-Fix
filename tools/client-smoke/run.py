@@ -14,7 +14,8 @@ lab = project / 'build/verification/client'
 java = Path(os.environ['JAVA_HOME']) / 'bin'
 parser = argparse.ArgumentParser()
 parser.add_argument('name')
-parser.add_argument('--source', type=Path, default=Path('D:/化龍懒人包/PCL-Test-141/.minecraft/versions/BeLoong 1.4.1'))
+parser.add_argument('--source', type=Path, required=True,
+                    help='Installed Windows NeoForge version directory with matching JSON and JAR')
 parser.add_argument('--pack', action='store_true')
 parser.add_argument('--extended', action='store_true')
 parser.add_argument('--lifecycle', action='store_true')
@@ -24,8 +25,12 @@ parser.add_argument('--port', type=int, default=25773)
 parser.add_argument('--version', default='21.1.268')
 args = parser.parse_args()
 src = args.source.resolve()
+if not all((src / (src.name + ext)).is_file() for ext in ('.json', '.jar')):
+    parser.error('--source must contain <version>.json and <version>.jar named after the directory')
 root = src.parents[1]
 libs = root / 'libraries'
+if not (libs / 'net/neoforged/neoforge' / args.version).is_dir():
+    parser.error('Missing NeoForge libraries for ' + args.version)
 out = (lab / args.name).resolve()
 if out.parent != lab:
     raise ValueError("Test output must be a direct child of the lab directory")

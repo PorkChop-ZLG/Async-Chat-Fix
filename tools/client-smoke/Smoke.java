@@ -37,7 +37,7 @@ public final class Smoke {
     private boolean configScreen;
     private static volatile long slowStart, slowEnd, prefetch;
     private static volatile boolean block;
-    private long connected, sent, frame, previous, maxFrame, maxTick;
+    private long connected, warmupStart, sent, frame, previous, maxFrame, maxTick;
     private int drawing, total, framesDuringDelay;
     private boolean opened, closed, sentBlocked, sentLast, replay;
     private int phase;
@@ -96,6 +96,11 @@ public final class Smoke {
 
     private void render(RenderFrameEvent.Post event) {
         long time = now();
+        // A modpack can stall during login after the first world tick.
+        // Wait for rendered frames before starting the chat measurement.
+        if (connected != 0 && sent == 0 && (warmupStart == 0 || time - frame > 500)) {
+            warmupStart = time;
+        }
         if (sent != 0) {
             total++;
             if (frame != 0) maxFrame = Math.max(maxFrame, time-frame);
@@ -142,8 +147,16 @@ public final class Smoke {
             log(replay ? "local-chat-replay" : "world-connected");
         }
         if (sent == 0) {
-            if (time-connected < 5000 || (mc.screen != null && time-connected < 11000)) return;
+            if (time - connected > 60000) {
+                log("render-warmup-timeout");
+                mc.stop();
+                return;
+            }
+            if (warmupStart == 0 || time - frame > 500 || time - warmupStart < 5000 ||
+                    (mc.screen != null && time - connected < 11000)) return;
+            log("render-warmup ms=" + (time - warmupStart));
             sent = time;
+            frame = time; // Exclude time before the first send, including a partial frame.
             previous = time;
             slow.set(true);
             log("send-first");

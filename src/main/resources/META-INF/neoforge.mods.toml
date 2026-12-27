@@ -1,13 +1,15 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+issueTrackerURL="https://github.com/PorkChop-ZLG/Async-Chat-Fix/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="PorkChop-ZLG"
-description="Keep multiplayer chat responsive by moving online block list checks off the render thread."
+displayURL="https://github.com/PorkChop-ZLG/Async-Chat-Fix"
+description="Moves online block list checks off the render thread so you can keep playing while chat waits for a response. Client only. No server installation or configuration required."
 
 [[mixins]]
 config="async_chat_fix.mixins.json"

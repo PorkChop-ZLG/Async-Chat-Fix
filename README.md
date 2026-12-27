@@ -1,23 +1,43 @@
 # Async Chat Fix
 
-联机时，安静一阵后自己或别人一发消息，游戏有时会突然卡住。Async Chat Fix 把在线屏蔽列表的查询放到后台，让玩家在等待期间仍能移动、转动视角和操作界面。
+English · [简体中文](README_zh-CN.md) · [Releases](https://github.com/PorkChop-ZLG/Async-Chat-Fix/releases) · [Report a problem](https://github.com/PorkChop-ZLG/Async-Chat-Fix/issues)
 
-## 安装
+![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-416c35) ![NeoForge 21.1.236+](https://img.shields.io/badge/NeoForge-21.1.236%2B-c45822) ![Java 21](https://img.shields.io/badge/Java-21-286487) [![MIT](https://img.shields.io/badge/License-MIT-57528c)](LICENSE)
 
-适用于 Minecraft 1.21.1、NeoForge 21.1.236 及以上的 21.1.x、Java 21。已测试 21.1.236 和 21.1.268。
+Does the first chat message after a quiet spell freeze your game? Minecraft can wait for an online block list refresh on the thread that draws each frame. **Async Chat Fix moves that wait to the background.** You can keep moving, looking around and using menus while chat catches up.
 
-1. 退出游戏，将 `async_chat_fix-0.1.0.jar` 放入客户端实例的 `mods` 文件夹。
-2. 启动游戏，在模组列表中确认 **Async Chat Fix** 已加载。无需配置、额外前置或服务端安装。每位玩家可独立选择是否安装。
-3. 卸载时退出游戏并移除这一个 JAR。模组没有存档数据。
+## Install on the client
 
-## 使用边界
+Use Minecraft **1.21.1**, NeoForge **21.1.236 or later in the 21.1.x series** and Java **21**. Tested with 21.1.236 and 21.1.268.
 
-- 慢网络下，玩家消息可能稍晚显示。查询超过 15 秒或新增等待队列满 256 条时，部分未决消息会被隐藏。原版设置的聊天延迟另计。
-- 保留原版在线屏蔽、本地隐藏、过滤和消息处理。Authlib 可能在请求失败时返回未屏蔽，模组沿用当次判断。社交面板只在需要时更新状态。
-- 服务器卡顿、聊天包晚到、账号属性获取、其他模组直接读取消息包或自行联网的耗时不在本次修复范围内。
+1. Close the game. Get the mod JAR from [Releases](https://github.com/PorkChop-ZLG/Async-Chat-Fix/releases) when available or build it below.
+2. Place `async_chat_fix-0.1.0.jar` in your instance's `mods` folder.
+3. Launch the game and check for **Async Chat Fix** in the Mods list.
 
-## 构建和验证
+No configuration or extra mods are needed. The server and other players can stay as they are. To uninstall, close the game and remove the JAR. The mod stores no world data.
 
-在工程根目录使用 Java 21 和项目自带的 Gradle wrapper 执行 `.\gradlew.bat build`。产物位于 `build/libs/`。测试用模组和模拟服务只用于隔离验证，切勿放进日常游戏实例。
+## What changes in play?
 
-参阅[设计文档](docs/设计文档.md)、[执行文档](docs/执行文档.md)和[验收记录](docs/验收记录.md)。
+A local test server received four chat messages while the client simulated a two-second block list check. The client displayed the three allowed messages in order. The table shows the **longest gap between rendered frames** in each run.
+
+| Client on NeoForge 21.1.268 | Without fix | With fix |
+| --- | ---: | ---: |
+| Clean installation | 2,034 ms | 55 ms |
+| BeLoong 1.4.1 | 2,080 ms | 73 ms |
+
+The first message still took about two seconds to appear. These are individual observations from the [original controlled test](docs/验收记录.md), not an FPS estimate. Tests used synthetic accounts on local servers. Live Microsoft accounts and signed chat on public servers remain unverified.
+
+## Limits and compatibility
+
+- Minecraft still handles local hiding, message filtering and chat delay. The Social Interactions screen can show a pending or unavailable status.
+- The extra queue holds 256 messages. Pending messages may be hidden if the queue fills or a check takes 15 seconds. Minecraft's own chat delay is separate.
+- Some network failures look like an unblocked result to Authlib. The mod uses that result for the current check. A visible message alone cannot confirm that the service was reachable.
+- Server lag, slow packet delivery, account profile lookups and independent chat displays in other mods can still cause delays. Mods that redirect the same chat or social screen methods may conflict.
+
+## Build and contribute
+
+Use JDK 21. From the repository root run `.\gradlew.bat build` on Windows or `./gradlew build` on Linux/macOS. Allow network access for the first build. Find the mod under `build/libs/` and the test report under `build/reports/tests/test/`. Keep the test helpers in `tools/` out of regular game instances.
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Testing guide](docs/测试指南.md) · [Design](docs/设计文档.md) · [Implementation plan](docs/执行文档.md)
+
+By **PorkChop-ZLG** · [MIT license](LICENSE)
