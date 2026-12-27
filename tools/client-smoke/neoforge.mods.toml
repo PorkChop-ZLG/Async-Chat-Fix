@@ -1,0 +1,9 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+[[mods]]
+modId = "async_chat_smoke"
+version = "1.0"
+displayName = "Async Chat isolated lab"
+[[mixins]]
+config = "async_chat_smoke.mixins.json"

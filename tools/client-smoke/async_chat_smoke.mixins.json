@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "lab.asyncchat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["SocialProbe"],
+  "injectors": {"defaultRequire": 1}
+}
