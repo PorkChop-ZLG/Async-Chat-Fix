@@ -7,19 +7,19 @@
 
 ## 项目图标
 
-<img src="../../src/main/resources/logo.png" width="144" height="144" alt="Async Chat Fix 图标">
+![Async Chat Fix](../assets/async-chat-fix-128.png)
+
+README 和两平台正文使用 [128 × 128 PNG](../assets/async-chat-fix-128.png)，按原尺寸显示。平台正文引用 [GitHub 主分支上的图片](https://raw.githubusercontent.com/PorkChop-ZLG/Async-Chat-Fix/main/docs/assets/async-chat-fix-128.png)。发布前确认图片已推送至公开仓库，并在两平台预览正文。
 
 CurseForge 和 Modrinth 的项目图标均使用 [512 × 512 PNG](../../src/main/resources/logo.png)，与 NeoForge 模组列表共用同一文件。[1254 × 1254 原图](../assets/async-chat-fix.png)用于后续导出，未打入 JAR。
-
-平台正文引用 GitHub 主分支的公开图片。发布前预览正文，如果图片无法加载，可将同一 PNG 上传至平台并替换正文首行的图片地址。
 
 ## 项目信息
 
 | 字段 | 建议填写 |
 | --- | --- |
 | 名称 | Async Chat Fix |
-| 英文短介绍 | Keep playing while Minecraft checks the online block list after a quiet spell in multiplayer chat. |
-| 中文短介绍 | 在后台查询在线屏蔽列表，缓解联机时一发消息游戏画面就卡住的问题。 |
+| 英文短介绍 | Fixes multiplayer chat freezes by moving Minecraft's online block list checks off the render thread. |
+| 中文短介绍 | 将在线屏蔽列表查询移到后台，修复联机时一发消息就可能卡住整个游戏的问题。 |
 | 作者 | PorkChop-ZLG |
 | 版本标题 | Async Chat Fix 0.1.0 Beta · NeoForge 1.21.1 |
 | 文件 | `async_chat_fix-0.1.0.jar`，236,267 字节 |

@@ -1,32 +1,23 @@
-<img src="https://raw.githubusercontent.com/PorkChop-ZLG/Async-Chat-Fix/main/src/main/resources/logo.png" width="128" height="128" alt="Async Chat Fix logo">
+![Async Chat Fix](https://raw.githubusercontent.com/PorkChop-ZLG/Async-Chat-Fix/main/docs/assets/async-chat-fix-128.png)
 
 # Async Chat Fix
 
-**Keep playing while Minecraft checks the online block list.** A slow refresh can stall the render thread when someone sends a message after a quiet spell. This client mod moves the wait to a background thread, then hands messages back to Minecraft in order.
+**Before the fix**, the first chat message after a quiet spell can freeze Minecraft for several seconds.
 
-## Quick setup
+**Why it happens** — When you join a server, Minecraft starts fetching your online block list. If a message arrives while the list is still loading, the render thread waits for it. If the request fails and no list is cached, the next player message after Authlib's two-minute retry cooldown can trigger another request on that same thread. Until it returns, the game stops drawing frames.
 
-- Minecraft 1.21.1 · NeoForge 21.1.236+ within 21.1.x · Java 21
-- Install in the client `mods` folder. No server installation, extra dependencies or configuration.
-- Remove the JAR to uninstall. No world data is stored.
+**With Async Chat Fix**, the check runs in the background. You can keep playing while messages wait in a queue and appear in order.
 
-## A two-second lookup in practice
+We simulated a two-second block list check on a clean NeoForge 21.1.268 client.
 
-| NeoForge 21.1.268 client | Longest frame gap without fix | With fix |
+| Metric | Without Async Chat Fix | With Async Chat Fix |
 | --- | ---: | ---: |
-| Clean | 2,034 ms | 55 ms |
-| BeLoong 1.4.1 | 2,080 ms | 73 ms |
+| Longest gap between frames | 2,034 ms | <strong>55 ms</strong> |
+| Time for the first message to appear | 2,041 ms | 2,090 ms |
+| Frames rendered during the check | 0 frames (0 FPS) | <strong>118 frames (≈59 FPS)</strong> |
 
-Each row compares two local runs with a simulated delay. The message still arrived late, while the camera and menus remained usable. [Test details in Chinese](https://github.com/PorkChop-ZLG/Async-Chat-Fix/blob/main/docs/验收记录.md)
+**The trade-off** is that messages, including your own, may still appear late. If a check takes 15 seconds or the 256-message queue fills up, some pending messages may be hidden.
 
-## Multiplayer playtest
+_Client only · Minecraft 1.21.1 · NeoForge 21.1.236+ (21.1.x) · Java 21_
 
-A player joined a BeLoong 1.4.1 test server with a Microsoft account. The server had online authentication enabled. **The player reported that the chat freeze did not return.** In 41 minutes of client logs, player chat resumed seven times after gaps of more than two minutes. The longest gap was just over five minutes.
-
-## Scope
-
-Minecraft's local hiding, chat delay and filtering still apply. Pending messages may be hidden after 15 seconds or when the extra 256-message queue fills. Some network failures produce an unblocked result in Authlib. The mod uses the returned value for that check.
-
-This fix targets block list waits. Other chat mods may handle packets on their own or conflict if they redirect the same calls. The multiplayer playtest did not measure frame times or check individual chat signatures.
-
-[Source](https://github.com/PorkChop-ZLG/Async-Chat-Fix) · [Issues](https://github.com/PorkChop-ZLG/Async-Chat-Fix/issues) · [MIT](https://github.com/PorkChop-ZLG/Async-Chat-Fix/blob/main/LICENSE)
+[Source and MIT license](https://github.com/PorkChop-ZLG/Async-Chat-Fix) · [Report a problem](https://github.com/PorkChop-ZLG/Async-Chat-Fix/issues)
