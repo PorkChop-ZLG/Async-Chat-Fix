@@ -8,11 +8,20 @@ English · [简体中文](README_zh-CN.md) · [Releases](https://github.com/Pork
 
 ![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-416c35) ![NeoForge 21.1.236+](https://img.shields.io/badge/NeoForge-21.1.236%2B-c45822) ![Java 21](https://img.shields.io/badge/Java-21-286487) [![MIT](https://img.shields.io/badge/License-MIT-57528c)](LICENSE)
 
-**Before the fix**, the first chat message after a quiet spell can freeze Minecraft for several seconds.
+**Before the fix**, after a quiet spell in multiplayer chat, receiving a new player message can freeze Minecraft for several seconds or briefly leave the window unresponsive.
 
-**Why it happens** — When you join a server, Minecraft starts fetching your online block list. If a message arrives while the list is still loading, the render thread waits for it. If the request fails and no list is cached, the next player message after Authlib's two-minute retry cooldown can trigger another request on that same thread. Until it returns, the game stops drawing frames.
+**Why it happens** — In multiplayer, whenever a player chat message is broadcast to the client (including your own), the render thread checks whether the sender is on your online block list. The same check also runs for name-matched system messages, chat error notices, and the Social Interactions screen. In vanilla Minecraft, this path can block the render thread in two places:
 
-**With Async Chat Fix**, the check runs in the background. You can keep playing while messages wait in a queue and appear in order.
+- **Waiting on the join prefetch:** When joining a multiplayer server or opening to LAN in online social mode, Minecraft starts fetching your block list in the background. If chat arrives before that prefetch finishes, the render thread blocks until it completes.
+- **Synchronous retries on the render thread:** If network issues, timeouts, or service errors prevent a valid list from being fetched, nothing is cached locally. Authlib returns unblocked during a cooldown of roughly 120 seconds (measured from the start of the previous attempt). Once that cooldown expires, the next player message with a non-zero UUID triggers Authlib to make a synchronous network request directly on the render thread (with separate 5-second connect and read timeouts), stopping frame rendering until it returns.
+
+After each retry attempt, Authlib enters another ~120-second cooldown, so the next few messages right after usually behave normally. As long as no valid list has been obtained, however, the next message after a quiet stretch is likely to hit the retry window and freeze the game again. Once a valid list is fetched—even an empty one—subsequent lookups stay in memory.
+
+**With Async Chat Fix**, block list prefetches and lookups are serialized on a single background worker thread so the render thread stays responsive:
+
+- Incoming player messages, name-matched system messages, and chat error notices are queued in arrival order and handed back to vanilla handling for filtering, display, narration, and chat acknowledgements once the lookup finishes.
+- The Social Interactions screen queries block status asynchronously on demand, showing a pending or unavailable state while loading and avoiding concurrent refreshes with chat lookups.
+- While waiting on the network, the game keeps rendering so you can still move, look around, and use menus, while preserving vanilla local hiding, online blocking, chat delay, message deletion, and chat clearing.
 
 We simulated a two-second block list check on a clean NeoForge 21.1.268 client.
 
@@ -22,7 +31,7 @@ We simulated a two-second block list check on a clean NeoForge 21.1.268 client.
 | Time for the first message to appear | 2,041 ms | 2,090 ms |
 | Frames rendered during the check | 0 frames (0 FPS) | <strong>118 frames (≈59 FPS)</strong> |
 
-**The trade-off** is that messages, including your own, may still appear late. If a check takes 15 seconds or the 256-message queue fills up, some pending messages may be hidden.
+**The trade-off** is that chat messages—including your own—may still appear late while a lookup is in flight. If a single lookup waits 15 seconds or the 256-message queue fills up, some pending messages may be hidden.
 
 ## Install on the client
 
@@ -46,9 +55,9 @@ The [test report](docs/验收记录.md) separates this playtest from the timing 
 
 ## Limits and compatibility
 
-- Minecraft still handles local hiding, message filtering and chat delay. The Social Interactions screen can show a pending or unavailable status.
+- Minecraft still handles local hiding, online blocking, message filtering, chat delay, deletion, and clearing. The Social Interactions screen queries status asynchronously and can show a pending or unavailable state.
 - Some network failures look like an unblocked result to Authlib. The mod uses that result for the current check. A visible message alone cannot confirm that the service was reachable.
-- Server lag, slow packet delivery, account profile lookups and independent chat displays in other mods can still cause delays. Mods that redirect the same chat or social screen methods may conflict.
+- Server lag, delayed chat packets, account property lookups, and time spent by other mods reading packets directly or making their own network requests are outside the scope of this fix. Mods that redirect the same chat or social screen methods may conflict.
 
 ## Build and contribute
 
