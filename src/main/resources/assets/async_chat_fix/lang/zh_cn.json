@@ -1,4 +1,5 @@
 {
+  "fml.menu.mods.info.description.async_chat_fix": "聊天卡顿修复\n\n将在线屏蔽列表查询移至后台，修复联机时聊天消息可能导致游戏画面卡住数秒的问题。\n\n仅需客户端安装，无需配置。",
   "async_chat_fix.checking": "正在查询屏蔽状态…",
   "async_chat_fix.unavailable": "屏蔽状态暂不可用"
 }

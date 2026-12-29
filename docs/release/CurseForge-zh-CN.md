@@ -1,12 +1,12 @@
-![Async Chat Fix](https://raw.githubusercontent.com/PorkChop-ZLG/Async-Chat-Fix/main/docs/assets/async-chat-fix-128.png)
+![聊天卡顿修复](https://raw.githubusercontent.com/PorkChop-ZLG/Async-Chat-Fix/main/docs/assets/async-chat-fix-128.png)
 
-# Async Chat Fix
+# 聊天卡顿修复（Async Chat Fix）
 
 **安装前**，联机时，聊天频道安静一阵后，第一条新消息可能让整个游戏卡住几秒。
 
 **卡顿原因**　进服时，Minecraft 会在后台获取你的在线屏蔽列表。如果这时收到聊天消息，渲染线程就会等待列表加载完毕。如果请求失败且本地没有可用缓存，等 Authlib 的两分钟重试冷却结束后，下一条玩家消息就可能触发渲染线程再次联网查询。等待响应期间，游戏画面会停止刷新。
 
-**安装后**，Async Chat Fix 在后台查询屏蔽列表，将收到的消息暂存起来，等结果返回后按顺序显示。等待期间，你仍然可以移动和转动视角。
+**安装后**，模组会在后台查询屏蔽列表，将收到的消息暂存起来，等结果返回后按顺序显示。等待期间，你仍然可以移动和转动视角。
 
 我们在纯净 NeoForge 21.1.268 客户端上模拟了一次耗时 2 秒的在线屏蔽列表查询。
 
